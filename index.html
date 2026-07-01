@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Que tipo de líder você é?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E2A47;
+  --navy-deep:#0A1F35;
+  --orange:#E8752C;
+  --orange-soft:#F4A15E;
+  --cream:#F6F1E9;
+  --ink:#16202B;
+  --muted:#5D6B7A;
+  --line:rgba(14,42,71,.12);
+  --card:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+/* progress rail */
+.rail{position:fixed;top:0;left:0;right:0;height:4px;background:transparent;z-index:50}
+.rail-fill{height:100%;width:0;background:var(--orange);transition:width .4s cubic-bezier(.2,.7,.2,1)}
+
+/* screens */
+.screen{display:none;min-height:100dvh;flex-direction:column;justify-content:center;padding:64px 0}
+.screen.active{display:flex;animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* INTRO */
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:22px}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(38px,7vw,62px);line-height:1.02;letter-spacing:-.02em;color:var(--navy);margin-bottom:20px}
+h1 em{font-style:italic;color:var(--orange)}
+.lede{font-size:18px;color:var(--muted);max-width:52ch;margin-bottom:14px}
+.meta{display:flex;gap:22px;font-size:13.5px;color:var(--muted);margin:26px 0 34px;flex-wrap:wrap}
+.meta span{display:flex;align-items:center;gap:7px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--orange)}
+
+.btn{
+  appearance:none;border:none;cursor:pointer;font-family:inherit;
+  background:var(--orange);color:#fff;font-weight:600;font-size:16px;
+  padding:16px 30px;border-radius:100px;
+  transition:transform .15s,box-shadow .25s,background .2s;
+  box-shadow:0 8px 22px rgba(232,117,44,.28);
+  align-self:flex-start;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(232,117,44,.36)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--navy);box-shadow:none;border:1.5px solid var(--line);padding:14px 26px}
+.btn.ghost:hover{border-color:var(--navy);box-shadow:none}
+
+/* QUESTION */
+.qcount{font-size:13px;font-weight:600;letter-spacing:.05em;color:var(--orange);margin-bottom:18px}
+.qcount b{color:var(--navy)}
+.qtext{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(24px,4.2vw,32px);line-height:1.22;color:var(--navy);margin-bottom:30px;letter-spacing:-.01em}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{
+  display:flex;align-items:flex-start;gap:14px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:17px 20px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);
+  transition:border-color .18s,transform .12s,box-shadow .18s,background .18s;
+}
+.opt:hover{border-color:var(--orange-soft);transform:translateX(3px);box-shadow:0 6px 18px rgba(14,42,71,.06)}
+.opt:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.opt .tick{
+  flex-shrink:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+  margin-top:1px;position:relative;transition:border-color .18s;
+}
+.opt:hover .tick{border-color:var(--orange)}
+.opt .txt{font-size:15.5px;line-height:1.45}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:30px}
+.back{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:6px}
+.back:hover{color:var(--navy)}
+.back:disabled{opacity:0;pointer-events:none}
+
+/* RESULT */
+.res-eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:16px}
+.res-title{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(34px,6vw,54px);line-height:1.05;color:var(--navy);letter-spacing:-.02em;margin-bottom:8px}
+.res-tag{font-size:17px;color:var(--muted);font-style:italic;margin-bottom:28px}
+.res-desc{font-size:16.5px;color:var(--ink);margin-bottom:30px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:16px}
+.card h3{font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.card h3 .mark{width:8px;height:8px;border-radius:2px;background:var(--orange);transform:rotate(45deg)}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.card li{padding-left:22px;position:relative;font-size:15px;color:var(--ink)}
+.card li:before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:50%;background:var(--orange-soft)}
+.card.dark{background:var(--navy);border-color:var(--navy)}
+.card.dark h3,.card.dark li{color:#fff}
+.card.dark .res-tag2{color:var(--orange-soft)}
+
+/* bar chart of all styles */
+.bars{display:flex;flex-direction:column;gap:11px;margin-bottom:16px}
+.barrow{display:flex;align-items:center;gap:12px}
+.barlabel{font-size:13px;font-weight:500;color:var(--muted);width:118px;flex-shrink:0;text-align:right}
+.bartrack{flex:1;height:9px;background:rgba(14,42,71,.08);border-radius:100px;overflow:hidden}
+.barfill{height:100%;width:0;border-radius:100px;background:var(--orange-soft);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.barrow.top .barlabel{color:var(--navy);font-weight:700}
+.barrow.top .barfill{background:var(--orange)}
+.barval{font-size:12px;color:var(--muted);width:26px;flex-shrink:0}
+
+.res-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+footer{text-align:center;padding:40px 0 28px;color:var(--muted);font-size:12.5px}
+/* name input */
+.field{margin:8px 0 30px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:9px;letter-spacing:.02em}
+.field input{
+  width:100%;max-width:420px;font:inherit;font-size:17px;color:var(--ink);
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:15px 18px;transition:border-color .18s,box-shadow .18s;
+}
+.field input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,117,44,.15)}
+.field input::placeholder{color:#9aa7b4}
+
+/* result hero (big, for the room) */
+.res-hero{
+  background:var(--navy);border-radius:22px;padding:38px 34px;margin-bottom:26px;
+  position:relative;overflow:hidden;
+}
+.res-hero:before{
+  content:"";position:absolute;top:-40%;right:-15%;width:280px;height:280px;
+  background:radial-gradient(circle,rgba(232,117,44,.35),transparent 70%);
+}
+.res-hi{font-size:14px;color:var(--orange-soft);font-weight:600;letter-spacing:.03em;margin-bottom:6px;position:relative}
+.res-hero .res-eyebrow{color:var(--orange-soft);margin-bottom:14px;position:relative}
+.res-hero .res-title{color:#fff;font-size:clamp(40px,8vw,64px);margin-bottom:10px;position:relative}
+.res-hero .res-tag{color:rgba(255,255,255,.82);margin-bottom:0;position:relative}
+
+.saved-hint{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+
+@media(max-width:520px){
+  .screen{padding:48px 0}
+  .res-hero{padding:30px 24px}
+  .barlabel{width:92px;font-size:12px}
+  .res-actions{flex-direction:column}
+  .btn,.btn.ghost{align-self:stretch;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="rail"><div class="rail-fill" id="rail"></div></div>
+
+<!-- INTRO -->
+<section class="screen active" id="intro">
+  <div class="wrap">
+    <p class="eyebrow">Liderança &amp; gestão · autoavaliação</p>
+    <h1>Que tipo de <em>líder</em> você é?</h1>
+    <p class="lede">Cada pessoa que lidera tem um estilo dominante — a forma como decide, delega e conduz o time sob pressão. Este teste identifica o seu entre seis estilos e mostra onde ele ajuda e onde te limita.</p>
+    <div class="meta">
+      <span><span class="dot"></span>18 perguntas</span>
+      <span><span class="dot"></span>~5 minutos</span>
+      <span><span class="dot"></span>6 estilos de liderança</span>
+    </div>
+    <div class="field">
+      <label for="pname">Seu nome (aparece no resultado)</label>
+      <input id="pname" type="text" placeholder="Digite seu primeiro nome" autocomplete="given-name" maxlength="40">
+    </div>
+    <button class="btn" onclick="start()">Começar o teste</button>
+  </div>
+</section>
+
+<!-- QUESTION -->
+<section class="screen" id="quiz">
+  <div class="wrap">
+    <p class="qcount">Pergunta <b id="qnum">1</b> de 18</p>
+    <h2 class="qtext" id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="nav-row">
+      <button class="back" id="back" onclick="back()">← Voltar</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="result">
+  <div class="wrap">
+    <div class="res-hero" id="resHero">
+      <p class="res-hi" id="rHi"></p>
+      <p class="res-eyebrow">Seu estilo dominante</p>
+      <h2 class="res-title" id="rTitle"></h2>
+      <p class="res-tag" id="rTag"></p>
+    </div>
+    <p class="res-desc" id="rDesc"></p>
+
+    <div class="bars" id="bars"></div>
+
+    <div class="card">
+      <h3><span class="mark"></span>Seus pontos fortes</h3>
+      <ul id="rStrengths"></ul>
+    </div>
+    <div class="card dark">
+      <h3><span class="mark"></span>Onde esse estilo te limita</h3>
+      <ul id="rWatch"></ul>
+    </div>
+    <div class="card">
+      <h3><span class="mark"></span>Para ganhar flexibilidade</h3>
+      <ul id="rGrow"></ul>
+    </div>
+
+    <div class="res-actions">
+      <button class="btn" onclick="saveImage()">Salvar meu resultado</button>
+      <button class="btn ghost" onclick="restart()">Refazer o teste</button>
+    </div>
+    <p class="saved-hint" id="savedHint" style="display:none">Imagem salva — guarde para o seu plano de desenvolvimento.</p>
+  </div>
+</section>
+
+<footer>Ferramenta de autoconhecimento · não substitui avaliação profissional</footer>
+
+<script>
+// ---- Estilos ----
+const STYLES = {
+  visionario:{
+    name:"Visionário",
+    tag:"“Vem comigo — eu mostro o rumo.”",
+    desc:"Você lidera pelo propósito. Enxerga o cenário maior, dá direção clara e mobiliza pessoas em torno de um futuro que vale a pena. O time sabe para onde está indo, mesmo quando o caminho ainda não está todo desenhado.",
+    strengths:["Comunica propósito e direção de um jeito que engaja","Ótimo em momentos de mudança e recomeço","Dá autonomia sobre o “como”, focando no “para quê”"],
+    watch:["Pode se distanciar da execução e dos detalhes do dia a dia","Times mais operacionais podem se sentir sem chão concreto","Impaciência com quem precisa de passos claros"],
+    grow:["Traduza a visão em metas e próximos passos tangíveis","Cheque de perto quem está travado, não só quem está inspirado","Combine o rumo com rituais de acompanhamento"]
+  },
+  coach:{
+    name:"Coach",
+    tag:"“Vamos desenvolver isso em você.”",
+    desc:"Você lidera desenvolvendo pessoas. Investe tempo no crescimento de cada um, dá feedback com frequência e conecta o trabalho às aspirações de carreira do time. As pessoas evoluem perto de você.",
+    strengths:["Desenvolve talentos e forma futuros líderes","Feedback contínuo e conversas de carreira","Constrói confiança e vínculo de longo prazo"],
+    watch:["Sob prazo apertado, o desenvolvimento cede lugar à urgência","Pode investir em quem não quer ser desenvolvido","Risco de assumir o papel de terapeuta do time"],
+    grow:["Reserve o modo coach para quem está aberto a crescer","Equilibre desenvolvimento com entrega no curto prazo","Estabeleça limites claros entre apoio e desempenho"]
+  },
+  democratico:{
+    name:"Democrático",
+    tag:"“O que vocês acham que devemos fazer?”",
+    desc:"Você lidera pela construção coletiva. Ouve antes de decidir, valoriza a diversidade de opiniões e busca adesão real. As decisões que saem do seu time costumam ter mais engajamento porque as pessoas participaram delas.",
+    strengths:["Gera adesão e senso de dono nas decisões","Aproveita a inteligência coletiva do time","Cria ambiente de segurança para opinar"],
+    watch:["Consenso demais pode atrasar decisões urgentes","Em crise, o time pode querer uma direção firme","Risco de terceirizar decisões que são suas"],
+    grow:["Defina antes o que é decisão coletiva e o que é sua","Coloque prazo para o debate — decida depois dele","Em emergências, assuma a direção sem culpa"]
+  },
+  operacional:{
+    name:"Gerente Operacional",
+    tag:"“Vamos fazer certo, no prazo, com qualidade.”",
+    desc:"Você lidera pela execução. Organiza processos, define padrões e garante que as coisas aconteçam de forma consistente. Onde há confusão, você traz método. O time sabe exatamente o que é esperado.",
+    strengths:["Entrega previsível, com padrão e prazo","Clareza de processos e responsabilidades","Confiável em ambientes que exigem consistência"],
+    watch:["Foco no processo pode sufocar iniciativa e criatividade","Risco de microgerenciar os detalhes","Dificuldade em lidar com o ambíguo e o novo"],
+    grow:["Dê espaço para o time propor melhorias no “como”","Solte o controle onde o erro é barato e reversível","Alterne método com momentos de exploração"]
+  },
+  colaborativo:{
+    name:"Colaborativo",
+    tag:"“Estamos juntos nisso.”",
+    desc:"Você lidera pela conexão. Cria harmonia, cuida das pessoas e mantém o clima saudável. Em times cansados ou fragilizados, sua liderança recompõe relações e devolve energia ao grupo.",
+    strengths:["Constrói clima de confiança e pertencimento","Excelente em recuperar times desgastados","Sensível às necessidades individuais"],
+    watch:["Evitar conflito pode adiar conversas necessárias","Harmonia pode mascarar problemas de desempenho","Feedback difícil tende a ser suavizado demais"],
+    grow:["Trate o conflito como cuidado, não como ameaça ao clima","Nomeie o problema de desempenho com clareza e afeto","Equilibre acolhimento com exigência"]
+  },
+  diretivo:{
+    name:"Diretivo",
+    tag:"“Faça o que eu digo — agora.”",
+    desc:"Você lidera pela decisão firme. Assume o comando, decide rápido e não hesita quando a situação pede. Em crises, urgências ou times sem rumo, sua clareza e firmeza são exatamente o que o momento exige.",
+    strengths:["Decisão rápida e clara sob pressão","Eficaz em crise e com times sem direção","Não foge de decisões difíceis"],
+    watch:["Usado o tempo todo, desmotiva e cala o time","Reduz autonomia e senso de dono das pessoas","Pode virar comando sem escuta"],
+    grow:["Reserve o modo diretivo para crises reais, não para tudo","Explique o porquê das decisões sempre que der","Depois da urgência, reabra espaço para o time decidir"]
+  }
+};
+
+// ---- Perguntas (cada opção pontua um estilo) ----
+const Q = [
+ {q:"Um projeto novo aterrissa no seu time, sem escopo definido. Seu primeiro movimento é:",
+  a:[["Pintar o quadro do que esse projeto pode se tornar e por que importa","visionario"],
+     ["Reunir o time e perguntar como abordariam","democratico"],
+     ["Montar um plano com etapas, responsáveis e prazos","operacional"],
+     ["Definir a direção e distribuir as tarefas de imediato","diretivo"]]},
+ {q:"Alguém do time entrega um trabalho abaixo do esperado. Você:",
+  a:[["Marca uma conversa para entender o que travou e como crescer com isso","coach"],
+     ["Cuida para não constranger e ajusta com jeito","colaborativo"],
+     ["Aponta o que ficou fora do padrão e o que precisa mudar","operacional"],
+     ["Diz claramente o que espera e o prazo para refazer","diretivo"]]},
+ {q:"O que mais te energiza no papel de liderar?",
+  a:[["Ver alguém do time evoluir e assumir voos maiores","coach"],
+     ["Traçar um futuro e mobilizar pessoas em torno dele","visionario"],
+     ["Ver a máquina rodando redonda, tudo entregue","operacional"],
+     ["Sentir o time unido, um cuidando do outro","colaborativo"]]},
+ {q:"Numa reunião de decisão importante, você tende a:",
+  a:[["Abrir para todos opinarem antes de fechar","democratico"],
+     ["Trazer a visão e deixar o time construir o caminho","visionario"],
+     ["Conduzir para uma decisão rápida e objetiva","diretivo"],
+     ["Garantir que ninguém saia com ressentimento","colaborativo"]]},
+ {q:"O time está sob prazo apertado e estressado. Você:",
+  a:[["Assume o comando e distribui o que cada um faz agora","diretivo"],
+     ["Para 5 minutos para reconectar as pessoas antes de seguir","colaborativo"],
+     ["Reorganiza o fluxo e prioriza tarefa por tarefa","operacional"],
+     ["Relembra por que esse esforço vale a pena","visionario"]]},
+ {q:"Um membro do time diz que se sente estagnado. Sua reação natural:",
+  a:[["Sento com ele para desenhar um plano de desenvolvimento","coach"],
+     ["Pergunto ao time como poderíamos redistribuir desafios","democratico"],
+     ["Mostro como o trabalho dele conecta a algo maior","visionario"],
+     ["Ofereço apoio e escuto o que está pesando","colaborativo"]]},
+ {q:"Como você prefere que o time tome decisões do dia a dia?",
+  a:[["Dentro de processos e critérios que já definimos","operacional"],
+     ["Com autonomia, desde que alinhados ao propósito","visionario"],
+     ["Em conjunto, discutindo as opções","democratico"],
+     ["Conforme a orientação que eu der","diretivo"]]},
+ {q:"Seu maior orgulho como líder seria alguém dizer:",
+  a:[["“Cresci muito trabalhando com você.”","coach"],
+     ["“Você me fez enxergar aonde a gente podia chegar.”","visionario"],
+     ["“Com você, tudo funcionava e a gente confiava.”","operacional"],
+     ["“Eu me senti cuidado e parte de algo.”","colaborativo"]]},
+ {q:"Diante de um conflito entre duas pessoas do time, você:",
+  a:[["Facilito uma conversa para elas resolverem juntas","democratico"],
+     ["Acolho os dois lados e recomponho a relação","colaborativo"],
+     ["Defino a regra e o encaminhamento para seguir","diretivo"],
+     ["Uso como oportunidade de desenvolvimento para ambos","coach"]]},
+ {q:"O que costuma te frustrar mais na liderança?",
+  a:[["Quando o time não enxerga o quadro maior","visionario"],
+     ["Quando as coisas saem do processo e do padrão","operacional"],
+     ["Quando as pessoas não se abrem ou não crescem","coach"],
+     ["Quando falta clareza e agilidade para decidir","diretivo"]]},
+ {q:"Ao delegar uma tarefa importante, você:",
+  a:[["Explico o objetivo e deixo a pessoa achar o caminho","visionario"],
+     ["Dou instruções claras de como fazer","diretivo"],
+     ["Combino como faremos o acompanhamento juntos","coach"],
+     ["Passo o processo e os critérios de qualidade","operacional"]]},
+ {q:"Uma mudança grande é anunciada pela empresa. Seu papel com o time é:",
+  a:[["Dar sentido à mudança e apontar as oportunidades","visionario"],
+     ["Ouvir os receios e construir a adaptação em conjunto","democratico"],
+     ["Cuidar do emocional e manter o time unido na transição","colaborativo"],
+     ["Traduzir a mudança em passos práticos e organizados","operacional"]]},
+ {q:"Quando o time acerta algo grande, você:",
+  a:[["Reforço como isso nos aproxima da visão","visionario"],
+     ["Celebro junto e reforço o vínculo do grupo","colaborativo"],
+     ["Destaco o que cada um desenvolveu no processo","coach"],
+     ["Reconheço o resultado e já aponto o próximo alvo","diretivo"]]},
+ {q:"Seu estilo de reunião ideal é:",
+  a:[["Pauta clara, decisões objetivas, tempo respeitado","operacional"],
+     ["Espaço aberto para todos contribuírem","democratico"],
+     ["Momento de alinhar propósito e inspirar","visionario"],
+     ["Check-in humano antes de qualquer tarefa","colaborativo"]]},
+ {q:"Um novo integrante chega perdido. Você:",
+  a:[["Faço um plano de integração e acompanho a evolução dele","coach"],
+     ["Apresento os processos e o que é esperado","operacional"],
+     ["Apresento a todos e cuido para ele se sentir acolhido","colaborativo"],
+     ["Digo o que precisa fazer nos primeiros dias","diretivo"]]},
+ {q:"Sob pressão máxima, seu instinto é:",
+  a:[["Assumir o controle e decidir rápido","diretivo"],
+     ["Manter o time calmo e conectado","colaborativo"],
+     ["Recorrer ao processo para não perder o controle","operacional"],
+     ["Chamar o time para decidir junto o próximo passo","democratico"]]},
+ {q:"Você acredita que um bom líder, acima de tudo:",
+  a:[["Inspira e aponta uma direção que vale a pena","visionario"],
+     ["Faz as pessoas crescerem","coach"],
+     ["Entrega resultado com consistência","operacional"],
+     ["Cria um time onde as pessoas querem ficar","colaborativo"]]},
+ {q:"Se pudesse melhorar uma coisa em você como líder, seria:",
+  a:[["Descer mais aos detalhes da execução","visionario"],
+     ["Decidir mais rápido sem tanto consenso","democratico"],
+     ["Dar mais espaço e autonomia ao time","diretivo"],
+     ["Ter conversas difíceis sem suavizar demais","colaborativo"]]}
+];
+
+// ---- Estado ----
+let idx=0;
+let playerName="";
+let scores={visionario:0,coach:0,democratico:0,operacional:0,colaborativo:0,diretivo:0};
+let answers=[]; // guarda a chave escolhida por pergunta para permitir voltar
+
+const railEl=document.getElementById('rail');
+const screens={intro:document.getElementById('intro'),quiz:document.getElementById('quiz'),result:document.getElementById('result')};
+
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  screens[name].classList.add('active');
+  window.scrollTo(0,0);
+}
+function start(){
+  const raw=(document.getElementById('pname').value||"").trim();
+  playerName=raw.replace(/\s+/g,' ').split(' ')[0]||"";
+  idx=0;answers=[];resetScores();render();show('quiz');
+}
+function resetScores(){for(let k in scores)scores[k]=0;}
+
+function render(){
+  const item=Q[idx];
+  document.getElementById('qnum').textContent=idx+1;
+  document.getElementById('qtext').textContent=item.q;
+  const box=document.getElementById('opts');
+  box.innerHTML='';
+  item.a.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="tick"></span><span class="txt">${opt[0]}</span>`;
+    b.onclick=()=>choose(opt[1]);
+    box.appendChild(b);
+  });
+  document.getElementById('back').disabled=idx===0;
+  railEl.style.width=((idx)/Q.length*100)+'%';
+}
+
+function choose(styleKey){
+  // se já havia resposta nesta pergunta (revisita), desfaz a anterior
+  if(answers[idx]) scores[answers[idx]]--;
+  answers[idx]=styleKey;
+  scores[styleKey]++;
+  if(idx<Q.length-1){idx++;render();}
+  else{railEl.style.width='100%';finish();}
+}
+
+function back(){
+  if(idx>0){idx--;render();}
+}
+
+function finish(){
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const winner=ranked[0][0];
+  const s=STYLES[winner];
+  document.getElementById('rHi').textContent = playerName ? (playerName+", seu perfil é:") : "Seu perfil é:";
+  document.getElementById('rTitle').textContent=s.name;
+  document.getElementById('rTag').textContent=s.tag;
+  document.getElementById('rDesc').textContent=s.desc;
+  fill('rStrengths',s.strengths);
+  fill('rWatch',s.watch);
+  fill('rGrow',s.grow);
+
+  // barras
+  const bars=document.getElementById('bars');
+  bars.innerHTML='';
+  const max=Q.length;
+  ranked.forEach(([key,val],i)=>{
+    const row=document.createElement('div');
+    row.className='barrow'+(i===0?' top':'');
+    row.innerHTML=`<div class="barlabel">${STYLES[key].name}</div>
+      <div class="bartrack"><div class="barfill" data-w="${(val/max*100).toFixed(0)}"></div></div>
+      <div class="barval">${val}</div>`;
+    bars.appendChild(row);
+  });
+  show('result');
+  requestAnimationFrame(()=>{
+    setTimeout(()=>document.querySelectorAll('.barfill').forEach(f=>f.style.width=f.dataset.w+'%'),60);
+  });
+}
+
+function fill(id,arr){
+  const ul=document.getElementById(id);
+  ul.innerHTML='';
+  arr.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+}
+
+function restart(){resetScores();idx=0;answers=[];railEl.style.width='0%';document.getElementById('savedHint').style.display='none';show('intro');}
+
+// gera imagem do resultado (canvas nativo, funciona offline)
+function saveImage(){
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const winner=ranked[0][0];
+  const s=STYLES[winner];
+  const W=1080,H=1350;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  // fundo
+  x.fillStyle="#0E2A47";x.fillRect(0,0,W,H);
+  // brilho laranja
+  const g=x.createRadialGradient(W-180,180,0,W-180,180,520);
+  g.addColorStop(0,"rgba(232,117,44,.45)");g.addColorStop(1,"rgba(232,117,44,0)");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // moldura interna
+  x.strokeStyle="rgba(255,255,255,.12)";x.lineWidth=2;x.strokeRect(60,60,W-120,H-120);
+  const cx=W/2;
+  x.textAlign="center";
+  // eyebrow
+  x.fillStyle="#F4A15E";x.font="600 30px Inter, sans-serif";
+  x.fillText("QUE TIPO DE LÍDER VOCÊ É",cx,200);
+  // nome
+  if(playerName){
+    x.fillStyle="rgba(255,255,255,.85)";x.font="400 46px Inter, sans-serif";
+    x.fillText(playerName+", seu perfil é:",cx,360);
+  } else {
+    x.fillStyle="rgba(255,255,255,.85)";x.font="400 46px Inter, sans-serif";
+    x.fillText("Seu perfil é:",cx,360);
+  }
+  // estilo (título grande, quebra se preciso)
+  x.fillStyle="#FFFFFF";
+  let fs=110; x.font="900 "+fs+"px 'Fraunces', Georgia, serif";
+  while(x.measureText(s.name).width>W-180 && fs>60){fs-=6;x.font="900 "+fs+"px 'Fraunces', Georgia, serif";}
+  x.fillText(s.name,cx,500);
+  // tag
+  x.fillStyle="#F4A15E";x.font="italic 400 40px 'Fraunces', Georgia, serif";
+  wrapText(x,s.tag,cx,600,W-260,50);
+  // barras
+  const max=Q.length;let by=780;
+  x.textAlign="left";
+  ranked.forEach(([key,val],i)=>{
+    const top=i===0;
+    x.fillStyle=top?"#FFFFFF":"rgba(255,255,255,.65)";
+    x.font=(top?"700 ":"400 ")+"32px Inter, sans-serif";
+    x.fillText(STYLES[key].name,120,by+8);
+    const tx=520,tw=W-120-tx;
+    x.fillStyle="rgba(255,255,255,.14)";roundRect(x,tx,by-22,tw,26,13);x.fill();
+    x.fillStyle=top?"#E8752C":"rgba(244,161,94,.7)";
+    roundRect(x,tx,by-22,Math.max(26,tw*(val/max)),26,13);x.fill();
+    by+=74;
+  });
+  // rodapé
+  x.textAlign="center";x.fillStyle="rgba(255,255,255,.5)";x.font="400 26px Inter, sans-serif";
+  x.fillText("Autoconhecimento de liderança",cx,H-110);
+  // download
+  const url=c.toDataURL("image/png");
+  const a=document.createElement('a');
+  a.href=url;a.download="meu-estilo-de-lideranca"+(playerName?("-"+playerName.toLowerCase()):"")+".png";
+  document.body.appendChild(a);a.click();a.remove();
+  document.getElementById('savedHint').style.display='block';
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function wrapText(ctx,text,cx,y,maxW,lh){
+  const words=text.split(' ');let line='';let yy=y;
+  for(const w of words){
+    const test=line+w+' ';
+    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line.trim(),cx,yy);line=w+' ';yy+=lh;}
+    else line=test;
+  }
+  ctx.fillText(line.trim(),cx,yy);
+}
+</script>
+</body>
+</html>
